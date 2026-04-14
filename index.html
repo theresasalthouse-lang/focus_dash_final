@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Success Today</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #fafaf8; color: #1a1a1a; padding: 1.4rem 1rem; }
+.wrap { max-width: 434px; margin: 0 auto; }
+.page-title { font-size: 15px; font-weight: 500; color: #1a1a1a; border: none; background: transparent; font-family: inherit; width: 100%; outline: none; margin-bottom: 1rem; padding: 0; cursor: text; }
+.page-title:focus { opacity: .7; }
+.top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 6px; }
+.date-label { font-size: 9px; color: #aaa; }
+.tab-row { display: flex; gap: 3px; }
+.tab { font-size: 9px; padding: 3px 10px; border-radius: 99px; border: 1px solid #ddd; background: transparent; color: #888; cursor: pointer; font-family: inherit; }
+.tab.active { background: #1a1a1a; color: #fff; border-color: #1a1a1a; }
+.section-label { font-size: 8px; letter-spacing: .08em; color: #bbb; text-transform: uppercase; margin-bottom: .5rem; }
+.goal-card { background: #fff; border: 1px solid #ececec; border-radius: 8px; padding: .7rem .875rem; margin-bottom: .5rem; }
+.goal-header { display: flex; align-items: flex-start; gap: 8px; }
+.tick-btn { width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid #ccc; background: transparent; cursor: pointer; flex-shrink: 0; margin-top: 2px; position: relative; }
+.tick-btn.done { background: #1D9E75; border-color: #1D9E75; }
+.tick-btn.done::after { content: ''; position: absolute; top: 50%; left: 50%; width: 7px; height: 4px; border-left: 1.5px solid #fff; border-bottom: 1.5px solid #fff; transform: translate(-50%, -60%) rotate(-45deg); }
+.goal-body { flex: 1; min-width: 0; }
+.goal-title { font-size: 10.5px; font-weight: 500; color: #1a1a1a; line-height: 1.3; }
+.goal-title.done { opacity: .35; text-decoration: line-through; }
+.goal-criterion { font-size: 9px; color: #999; margin-top: 2px; line-height: 1.4; }
+.remove-btn { font-size: 8px; color: #ddd; background: none; border: none; cursor: pointer; padding: 0; font-family: inherit; margin-top: 4px; display: inline-block; }
+.remove-btn:hover { color: #aaa; }
+.streak-section { margin-top: .6rem; padding-top: .6rem; border-top: 1px solid #f0f0f0; }
+.month-toggle { display: flex; justify-content: space-between; align-items: center; cursor: pointer; padding: 2px 0; user-select: none; }
+.month-toggle + .month-toggle { margin-top: 4px; }
+.month-left { display: flex; align-items: center; gap: 4px; font-size: 8px; color: #bbb; }
+.chevron { font-size: 6px; color: #ccc; display: inline-block; transition: transform .15s; }
+.chevron.open { transform: rotate(90deg); }
+.month-hits { font-size: 8px; color: #1D9E75; font-weight: 500; }
+.dot-grid { display: flex; flex-wrap: wrap; gap: 3px; padding: 4px 0 3px; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: #f0f0ec; border: 1px solid #e8e8e4; flex-shrink: 0; }
+.dot.hit { background: #1D9E75; border-color: #1D9E75; }
+.dot.today-hit { background: #1D9E75; border-color: #1D9E75; box-shadow: 0 0 0 2px rgba(29,158,117,.2); }
+.dot.today-open { border: 1.5px solid #aaa; background: transparent; }
+.dot.future { background: transparent; border-color: #eee; }
+.streak-foot { display: flex; justify-content: flex-end; margin-top: 3px; }
+.streak-num { font-size: 8px; font-weight: 500; color: #1D9E75; }
+.streak-none { font-size: 8px; color: #ccc; }
+.add-section { margin-top: 1.4rem; }
+.add-section input { font-family: inherit; font-size: 10px; padding: 6px 9px; border: 1px solid #e8e8e4; border-radius: 6px; background: #fff; color: #1a1a1a; width: 100%; margin-bottom: 6px; outline: none; }
+.add-section input:focus { border-color: #1D9E75; }
+.btn-row { display: flex; gap: 6px; }
+.btn { font-family: inherit; font-size: 9px; padding: 6px 11px; border-radius: 6px; border: 1px solid #ddd; background: transparent; color: #666; cursor: pointer; }
+.btn.primary { background: #1D9E75; border-color: #1D9E75; color: #fff; }
+.btn.primary:hover { background: #0F6E56; }
+.empty { font-size: 9px; color: #ccc; padding: .25rem 0 .5rem; }
+.progress-wrap { margin-top: .25rem; }
+.p-bar-group { margin-bottom: .875rem; }
+.p-bar-label { display: flex; justify-content: space-between; font-size: 9px; margin-bottom: 4px; }
+.p-bar-label span:first-child { color: #555; }
+.p-bar-label span:last-child { color: #bbb; font-size: 8px; }
+.p-track { height: 4px; background: #f0f0ec; border-radius: 99px; overflow: hidden; }
+.p-fill { height: 100%; background: #1D9E75; border-radius: 99px; }
+.p-fill.low { background: #EF9F27; }
+.chart-wrap { position: relative; width: 100%; height: 126px; margin-top: .7rem; }
+
+@media (prefers-color-scheme: dark) {
+  body { background: #111; color: #e8e8e4; }
+  .page-title { color: #e8e8e4; }
+  .goal-card { background: #1c1c1c; border-color: #2a2a2a; }
+  .add-section input { background: #1c1c1c; border-color: #2a2a2a; color: #e8e8e4; }
+  .tab { border-color: #333; color: #666; }
+  .tab.active { background: #e8e8e4; color: #111; border-color: #e8e8e4; }
+  .dot { background: #2a2a2a; border-color: #333; }
+  .dot.future { background: transparent; border-color: #222; }
+  .streak-section { border-color: #2a2a2a; }
+  .p-track { background: #2a2a2a; }
+  .goal-title { color: #e8e8e4; }
+  .p-bar-label span:first-child { color: #aaa; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <input class="page-title" id="pageTitle" type="text" placeholder="Success today looks like" maxlength="60" />
+
+  <div class="top-bar">
+    <span id="dateLabel" class="date-label"></span>
+    <div class="tab-row">
+      <button class="tab active" onclick="showView('today')">Today</button>
+      <button class="tab" onclick="showView('progress')">Progress</button>
+    </div>
+  </div>
+
+  <div id="todayView">
+    <p class="section-label">Focus goals</p>
+    <div id="goalsList"></div>
+    <div class="add-section">
+      <p class="section-label">Add a goal</p>
+      <input id="newGoal" type="text" placeholder="What matters most right now?" maxlength="80" />
+      <input id="newCriterion" type="text" placeholder="Today counts as won when..." maxlength="120" />
+      <div class="btn-row">
+        <button class="btn primary" onclick="addGoal()">Add</button>
+        <button class="btn" onclick="clearAdd()">Clear</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="progressView" style="display:none">
+    <p class="section-label">Compounding progress — 30 days</p>
+    <div class="progress-wrap" id="progressBars"></div>
+    <div style="margin-top:1.5rem">
+      <p class="section-label">Daily completion rate</p>
+      <div class="chart-wrap">
+        <canvas id="histChart" role="img" aria-label="Daily completion rate over last 30 days"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const SK = 'focusDash_v4';
+let state = load();
+let chart = null;
+
+function load() {
+  try { const r = localStorage.getItem(SK); if (r) return JSON.parse(r); } catch(e) {}
+  return { goals: [], log: {}, title: '', collapsed: {} };
+}
+
+function save() {
+  try { localStorage.setItem(SK, JSON.stringify(state)); } catch(e) {}
+}
+
+function todayKey() {
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+
+function dateStr() {
+  return new Date().toLocaleDateString('en-AU', { weekday:'long', day:'numeric', month:'long' });
+}
+
+function monthLabel(ym) {
+  const [y,m] = ym.split('-');
+  return new Date(+y, +m-1, 1).toLocaleDateString('en-AU', { month:'long', year:'numeric' });
+}
+
+function daysInMonth(ym) {
+  const [y,m] = ym.split('-').map(Number);
+  const n = new Date(y, m, 0).getDate();
+  const out = [];
+  for (let i = 1; i <= n; i++) out.push(ym + '-' + String(i).padStart(2,'0'));
+  return out;
+}
+
+function monthsForGoal(goalId) {
+  const today = todayKey();
+  const cur = today.slice(0,7);
+  const yms = new Set([cur]);
+  Object.keys(state.log).forEach(k => { if (state.log[k] && state.log[k][goalId]) yms.add(k.slice(0,7)); });
+  return Array.from(yms).sort();
+}
+
+function getStreak(goalId) {
+  const today = todayKey();
+  let streak = 0;
+  const d = new Date();
+  for (let i = 0; i < 400; i++) {
+    const key = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+    const done = state.log[key] && state.log[key][goalId];
+    if (done) { streak++; }
+    else if (key !== today) break;
+    d.setDate(d.getDate()-1);
+  }
+  return streak;
+}
+
+function toggleToday(goalId) {
+  const key = todayKey();
+  if (!state.log[key]) state.log[key] = {};
+  state.log[key][goalId] = !state.log[key][goalId];
+  save(); renderToday();
+}
+
+function toggleMonth(goalId, ym) {
+  const k = goalId + '|' + ym;
+  state.collapsed[k] = !state.collapsed[k];
+  save(); renderToday();
+}
+
+function isOpen(goalId, ym) {
+  const k = goalId + '|' + ym;
+  const today = todayKey();
+  const cur = today.slice(0,7);
+  if (state.collapsed[k] !== undefined) return !state.collapsed[k];
+  return ym === cur;
+}
+
+function addGoal() {
+  const title = document.getElementById('newGoal').value.trim();
+  const criterion = document.getElementById('newCriterion').value.trim();
+  if (!title) return;
+  state.goals.push({ id: Date.now().toString(), title, criterion });
+  save(); clearAdd(); render();
+}
+
+function clearAdd() {
+  document.getElementById('newGoal').value = '';
+  document.getElementById('newCriterion').value = '';
+}
+
+function removeGoal(id) {
+  if (!confirm('Remove this goal?')) return;
+  state.goals = state.goals.filter(g => g.id !== id);
+  save(); render();
+}
+
+function buildDotGrid(goalId, ym) {
+  const today = todayKey();
+  const days = daysInMonth(ym);
+  return days.map(k => {
+    const future = k > today;
+    const isToday = k === today;
+    const done = state.log[k] && state.log[k][goalId];
+    let cls = 'dot';
+    if (future) cls += ' future';
+    else if (isToday && done) cls += ' today-hit';
+    else if (isToday) cls += ' today-open';
+    else if (done) cls += ' hit';
+    return '<div class="' + cls + '" title="' + k + '"></div>';
+  }).join('');
+}
+
+function renderToday() {
+  const today = todayKey();
+  const todayLog = state.log[today] || {};
+  const el = document.getElementById('goalsList');
+
+  if (!state.goals.length) {
+    el.innerHTML = '<p class="empty">No goals yet — add one below. Keep it to 2–3 max.</p>';
+    return;
+  }
+
+  el.innerHTML = state.goals.map(g => {
+    const done = !!todayLog[g.id];
+    const streak = getStreak(g.id);
+    const months = monthsForGoal(g.id);
+
+    const monthsHTML = months.map(ym => {
+      const days = daysInMonth(ym);
+      const hits = days.filter(k => state.log[k] && state.log[k][g.id]).length;
+      const isCur = ym === today.slice(0,7);
+      const total = isCur ? new Date().getDate() : days.length;
+      const open = isOpen(g.id, ym);
+      return '<div class="month-toggle" onclick="toggleMonth(\'' + g.id + '\',\'' + ym + '\')">' +
+        '<span class="month-left"><span class="chevron' + (open?' open':'') + '">&#9654;</span>' + monthLabel(ym) + '</span>' +
+        '<span class="month-hits">' + hits + '/' + total + '</span></div>' +
+        (open ? '<div class="dot-grid">' + buildDotGrid(g.id, ym) + '</div>' : '');
+    }).join('');
+
+    return '<div class="goal-card">' +
+      '<div class="goal-header">' +
+        '<button class="tick-btn' + (done?' done':'') + '" onclick="toggleToday(\'' + g.id + '\')"></button>' +
+        '<div class="goal-body">' +
+          '<div class="goal-title' + (done?' done':'') + '">' + g.title + '</div>' +
+          (g.criterion ? '<div class="goal-criterion">Win: ' + g.criterion + '</div>' : '') +
+          '<button class="remove-btn" onclick="removeGoal(\'' + g.id + '\')">Remove</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="streak-section">' +
+        monthsHTML +
+        '<div class="streak-foot" style="margin-top:8px;">' +
+          (streak > 0 ? '<span class="streak-num">' + streak + ' day streak</span>' : '<span class="streak-none">No streak yet</span>') +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+}
+
+function renderProgress() {
+  const today = todayKey();
+  const days = [];
+  for (let i = 29; i >= 0; i--) {
+    const d = new Date(); d.setDate(d.getDate()-i);
+    days.push(d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'));
+  }
+
+  const barsEl = document.getElementById('progressBars');
+  if (!state.goals.length) { barsEl.innerHTML = '<p class="empty">Add goals to see progress.</p>'; return; }
+
+  barsEl.innerHTML = state.goals.map(g => {
+    const hits = days.filter(k => state.log[k] && state.log[k][g.id]).length;
+    const pct = Math.round((hits/30)*100);
+    return '<div class="p-bar-group">' +
+      '<div class="p-bar-label"><span>' + g.title + '</span><span>' + hits + '/30 days (' + pct + '%)</span></div>' +
+      '<div class="p-track"><div class="p-fill' + (pct<40?' low':'') + '" style="width:' + pct + '%"></div></div>' +
+    '</div>';
+  }).join('');
+
+  const isDark = matchMedia('(prefers-color-scheme: dark)').matches;
+  const labels = days.map(k => k.slice(5).replace('-','/'));
+  const data = days.map(k => {
+    if (!state.goals.length) return 0;
+    const log = state.log[k] || {};
+    return Math.round((state.goals.filter(g => !!log[g.id]).length / state.goals.length) * 100);
+  });
+
+  if (chart) { chart.destroy(); chart = null; }
+  chart = new Chart(document.getElementById('histChart'), {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [{
+        data,
+        backgroundColor: data.map(v => v >= 100 ? '#1D9E75' : v > 0 ? (isDark ? '#5DCAA5' : '#9FE1CB') : (isDark ? '#2a2a2a' : '#f0f0ec')),
+        borderWidth: 0,
+        borderRadius: 3
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => c.raw + '%' } } },
+      scales: {
+        x: { grid: { display: false }, ticks: { font: { size: 10 }, color: isDark?'#555':'#bbb', maxRotation: 45, autoSkip: true, maxTicksLimit: 10 } },
+        y: { min: 0, max: 100, grid: { color: isDark?'rgba(255,255,255,.05)':'rgba(0,0,0,.05)' }, ticks: { font: { size: 10 }, color: isDark?'#555':'#bbb', callback: v => v + '%' } }
+      }
+    }
+  });
+}
+
+function render() {
+  renderToday();
+  if (document.getElementById('progressView').style.display !== 'none') renderProgress();
+}
+
+function showView(v) {
+  document.getElementById('todayView').style.display = v === 'today' ? '' : 'none';
+  document.getElementById('progressView').style.display = v === 'progress' ? '' : 'none';
+  document.querySelectorAll('.tab').forEach((t,i) => t.classList.toggle('active', (i===0&&v==='today')||(i===1&&v==='progress')));
+  if (v === 'progress') renderProgress();
+}
+
+const titleEl = document.getElementById('pageTitle');
+titleEl.value = state.title || '';
+titleEl.addEventListener('input', () => { state.title = titleEl.value; save(); });
+document.getElementById('dateLabel').textContent = dateStr();
+document.getElementById('newGoal').addEventListener('keydown', e => { if (e.key==='Enter') document.getElementById('newCriterion').focus(); });
+document.getElementById('newCriterion').addEventListener('keydown', e => { if (e.key==='Enter') addGoal(); });
+
+render();
+</script>
+</body>
+</html>
